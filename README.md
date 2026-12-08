@@ -118,7 +118,7 @@ public class MyMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-      format() // Add method
+      format(); // Add method
     }
    public void format() { // Add method
       try {
