@@ -1,5 +1,3 @@
-package com.test;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.LogManager;
