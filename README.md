@@ -98,7 +98,7 @@ This avoids potential conflicts caused by multiple file appenders attempting to 
 ## Usage
 
 Create your logger:
-src/main/resources/java/com/mymod/MyMod.java
+src/main/java/com/mymod/MyMod.java
 ```java
 package com.mymod;
 
