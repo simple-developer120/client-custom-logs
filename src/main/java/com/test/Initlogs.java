@@ -16,21 +16,24 @@ public class Initlogs implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        try {
-            var configUrl = getClass().getResource("/logs/log4j2.xml");
-            
-            if (configUrl != null) {
-                LoggerContext context = (LoggerContext) LogManager.getContext(false);
-                context.setConfigLocation(configUrl.toURI());
-                context.reconfigure();      
-                LOGGER.info("Loading Mod...");
-            } else {
-                LOGGER.error("[Custom Format] Could not find log4j2.xml");
-            }
-        } catch (Exception e) {
-            LOGGER.error("[Custom Format] Failed to load log4j2.xml: " + e.getMessage());
-            e.printStackTrace();
-        }
-        LOGGER.info("Mod Loaded successfully!");
+        format()
     }
+   public void format() {
+      try {
+        var configUrl = getClass().getResource("/logs/log4j2.xml");
+
+        if (configUrl != null) {
+            LoggerContext context = (LoggerContext) LogManager.getContext(false);
+            context.setConfigLocation(configUrl.toURI());
+            context.reconfigure();
+            LOGGER.info("Loading...");
+        } else {
+            LOGGER.warn("[Custom format] Could not find in mod resources");
+        }
+    } catch (Exception e) {
+        LOGGER.warn("[Custom format] Failed to load log4j2.xml: " + e.getMessage());
+        e.printStackTrace();
+    }
+   LOGGER.info("Mod Loaded successfully!");
+  }
 }
