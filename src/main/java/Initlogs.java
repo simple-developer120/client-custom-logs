@@ -14,7 +14,7 @@ public class Initlogs implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        format()
+        format();
     }
    public void format() {
       try {
