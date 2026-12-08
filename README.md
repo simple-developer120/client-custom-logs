@@ -20,12 +20,12 @@ How It Works
 The mod creates a dedicated Log4j2 logger using your mod ID.
 
 Example:
-
+```java
 public static final String MOD_ID = "yourid";
 public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
-
-You can then write log messages using:
 ```
+You can then write log messages using:
+```java
 LOGGER.info("Loading Mod...");
 LOGGER.warn("This is a warning.");
 LOGGER.error("Something went wrong.");
@@ -121,7 +121,7 @@ Create a logger in your mod's main class.
 Example file:
 
 "src/main/java/com/mymod/MyMod.java"
-```
+```java
 package com.mymod;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -186,7 +186,7 @@ Requirements
 - A Java version compatible with your Minecraft version.
 
 Project Structure
-```log
+```txt
 src/
 └── main/
     ├── java/
@@ -201,7 +201,7 @@ Why Use Client Custom Logs?
 Minecraft's default logging system is useful for general game and mod messages. However, when developing larger mods, the console can become crowded with messages from different sources.
 
 Client Custom Logs makes your own mod messages easier to identify by giving them a dedicated format:
-```log
+```txt
 [Custom Format/INFO]
 [Custom Format/WARN]
 [Custom Format/ERROR]
