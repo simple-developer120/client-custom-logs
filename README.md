@@ -1,6 +1,6 @@
 A lightweight Minecraft Fabric mod that provides a separate custom log format for your mod's messages without modifying Minecraft's default latest.log format.
 
-![image](./image.png)
+![image](./image.jpg)
 ## Features
 
 - Custom log format for your mod.
