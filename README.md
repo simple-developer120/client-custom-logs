@@ -1,6 +1,6 @@
 A lightweight Minecraft Fabric mod that provides a separate custom log format for your mod's messages without modifying Minecraft's default latest.log format.
 
-![image](https://orbitcraft.1a2.workers.dev/upload/image.png)
+![image](./image.png)
 ## Features
 
 - Custom log format for your mod.
@@ -104,23 +104,26 @@ public class MyMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        try {
-            var configUrl = getClass().getResource("/logs/log4j2.xml");
-            
-            if (configUrl != null) {
-                LoggerContext context = (LoggerContext) LogManager.getContext(false);
-                context.setConfigLocation(configUrl.toURI());
-                context.reconfigure();      
-                LOGGER.info("Loading Mod...");
-            } else {
-                LOGGER.error("[Custom Format] Could not find log4j2.xml");
-            }
-        } catch (Exception e) {
-            LOGGER.error("[Custom Format] Failed to load log4j2.xml: " + e.getMessage());
-            e.printStackTrace();
-        }
-        LOGGER.info("Hello from my mod!");
+      format() // Add method
     }
+   public void format() { // Add method
+      try {
+        var configUrl = getClass().getResource("/logger/log4j2.xml");
+
+        if (configUrl != null) {
+            LoggerContext context = (LoggerContext) LogManager.getContext(false);
+            context.setConfigLocation(configUrl.toURI());
+            context.reconfigure();
+            LOGGER.info("Loading...");
+        } else {
+            LOGGER.warn("[MyMod] Could not find in mod resources");
+        }
+    } catch (Exception e) {
+        LOGGER.warn("[MyMod] Failed to load log4j2.xml: " + e.getMessage());
+        e.printStackTrace();
+    }
+   LOGGER.info("Hello from my mod!");
+  }
 }
 ```
 src/main/resources/logs/log4j2.xml
@@ -147,18 +150,16 @@ src/main/resources/logs/log4j2.xml
             </Policies>
         </RollingRandomAccessFile>
         
-        <!-- Console for your custom logs -->
-        <Console name="mymodConsole" target="SYSTEM_OUT">
+        <!-- ============ Your Appenders ============ -->
+        <Console name="MyModConsole" target="SYSTEM_OUT">
             <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
         </Console>
         
-        <!-- GUI console for your custom logs -->
-        <Queue name="mymodGuiConsole">
+        <Queue name="MyModGuiConsole">
             <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
         </Queue>
         
-        <!-- File for your custom logs -->
-        <RollingRandomAccessFile name="mymodFile" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
+        <RollingRandomAccessFile name="MyModFile" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
             <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
             <Policies>
                 <TimeBasedTriggeringPolicy />
@@ -168,13 +169,12 @@ src/main/resources/logs/log4j2.xml
     </Appenders>
     
     <Loggers>
-        <!-- logger with your custom format -->
+        <!-- Your Logger -->
         <Logger name="mymod" level="info" additivity="false">
-            <AppenderRef ref="mymodConsole"/>
-            <AppenderRef ref="mymodGuiConsole"/>
-            <AppenderRef ref="mymodFile"/>
+            <AppenderRef ref="MyModConsole"/>
+            <AppenderRef ref="MyModGuiConsole"/>
+            <AppenderRef ref="MyModFile"/>
         </Logger>
-        
         <!-- Root logger for all other mods -->
         <Root level="info">
             <filters>
@@ -204,9 +204,7 @@ Output:
     src/
     └── main/
         ├── java/
-        │   └── com/
-        │       └── test/
-        │           └── Initlogs.java
+        │   └── Initlogs.java
         │
         └── resources/
             └── logs/
