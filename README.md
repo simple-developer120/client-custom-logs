@@ -25,17 +25,17 @@ public static final String MOD_ID = "yourid";
 public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
 You can then write log messages using:
-
+```
 LOGGER.info("Loading Mod...");
 LOGGER.warn("This is a warning.");
 LOGGER.error("Something went wrong.");
-
+```
 Custom messages are displayed using the following format:
-
+```log
 [15:20:10] [Custom Format/INFO]: Loading Mod...
 [15:20:11] [Custom Format/WARN]: This is a warning.
 [15:20:12] [Custom Format/ERROR]: Something went wrong.
-
+```
 Meanwhile, regular Minecraft and other mod messages retain their usual format:
 
 [15:20:10] [Render thread/INFO]: Minecraft message
@@ -53,13 +53,13 @@ The configuration defines separate appenders for regular Minecraft logs and cust
 Logger Configuration
 
 The custom logger is defined as:
-
+```xml
 <Logger name="yourid" level="info" additivity="false">
     <AppenderRef ref="youridConsole"/>
     <AppenderRef ref="youridGuiConsole"/>
     <AppenderRef ref="youridFile"/>
 </Logger>
-
+```
 The "additivity="false"" setting prevents custom log messages from propagating to the root logger.
 
 This helps prevent the same message from being printed again through the root logger's appenders.
@@ -71,23 +71,23 @@ The custom logger uses three appenders:
 1. Console Appender
 
 Displays custom-formatted messages in the console:
-
+```xml
 <Console name="youridConsole" target="SYSTEM_OUT">
     <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n"/>
 </Console>
-
+```
 2. In-Game Console Appender
 
 Displays custom-formatted messages in the Minecraft in-game log console:
-
+```xml
 <Queue name="youridGuiConsole">
     <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n"/>
 </Queue>
-
+```
 3. File Appender
 
 Writes custom-formatted messages to the configured log file:
-
+```xml
 <RollingRandomAccessFile
     name="youridFile"
     fileName="logs/latest.log"
@@ -100,20 +100,20 @@ Writes custom-formatted messages to the configured log file:
         <OnStartupTriggeringPolicy/>
     </Policies>
 </RollingRandomAccessFile>
-
+```
 Important: In this example, both the regular Minecraft file appender and the custom file appender point to "logs/latest.log". They use different layouts but share the same destination. This configuration has been tested in the project, but using multiple file appenders for the same file may cause conflicts in other environments.
 
 Example Output
 
 Custom log messages:
-
+```log
 [15:20:09] [Custom Format/INFO]: Loading Mod...
 [15:20:10] [Custom Format/INFO]: Mod Loaded successfully!
-
+```
 Regular Minecraft messages:
-
+```log
 [15:20:10] [Render thread/INFO]: Minecraft message
-
+```
 Usage
 
 Create a logger in your mod's main class.
@@ -121,7 +121,7 @@ Create a logger in your mod's main class.
 Example file:
 
 "src/main/java/com/mymod/MyMod.java"
-
+```
 package com.mymod;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -171,7 +171,7 @@ public class MyMod implements ClientModInitializer {
         LOGGER.info("Hello from my mod!");
     }
 }
-
+```
 Place your custom Log4j2 configuration at:
 
 "src/main/resources/logs/log4j2.xml"
@@ -186,7 +186,7 @@ Requirements
 - A Java version compatible with your Minecraft version.
 
 Project Structure
-
+```log
 src/
 └── main/
     ├── java/
@@ -195,17 +195,17 @@ src/
     └── resources/
         └── logs/
             └── log4j2.xml
-
+```
 Why Use Client Custom Logs?
 
 Minecraft's default logging system is useful for general game and mod messages. However, when developing larger mods, the console can become crowded with messages from different sources.
 
 Client Custom Logs makes your own mod messages easier to identify by giving them a dedicated format:
-
+```log
 [Custom Format/INFO]
 [Custom Format/WARN]
 [Custom Format/ERROR]
-
+```
 This is especially useful for debugging, development, and monitoring your mod's activity.
 
 License
