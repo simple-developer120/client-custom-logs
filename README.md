@@ -37,9 +37,9 @@ Custom messages are displayed using the following format:
 [15:20:12] [Custom Format/ERROR]: Something went wrong.
 ```
 Meanwhile, regular Minecraft and other mod messages retain their usual format:
-
+```log
 [15:20:10] [Render thread/INFO]: Minecraft message
-
+```
 How Log4j2 Is Configured
 
 The mod loads its custom Log4j2 configuration from:
