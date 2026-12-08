@@ -1,105 +1,127 @@
-A lightweight Minecraft Fabric mod that provides a separate custom log format for your mod's messages without modifying Minecraft's default latest.log format.
+Client Custom Logs
 
-![image](./image.jpg)
-## Features
+A lightweight Minecraft Fabric mod that provides a custom log format for your mod's messages while preserving Minecraft's familiar log output format.
 
-- Custom log format for your mod.
-- Custom logs are displayed separately in the Minecraft console.
-- Minecraft's original logging format remains unchanged.
-- Does not create a second file logger for latest.log.
-- Keeps Minecraft's normal latest.log handling intact.
+"Preview" (./image.jpg)
+
+Features
+
+- Custom log formatting for your mod.
+- Custom-formatted messages in the Minecraft console.
+- Custom-formatted messages in the in-game log console.
+- Keeps regular Minecraft and other mod messages in their original format.
+- Supports custom log levels such as "INFO", "WARN", and "ERROR".
 - Uses Log4j2 configuration loaded from the mod's resources.
-- Simple API for writing custom-formatted logs.
-- Designed for Fabric-based Minecraft mods.
+- Provides a simple API for writing custom-formatted log messages.
+- Designed for Minecraft Fabric mods.
 
-## How It Works
+How It Works
 
-The mod creates a dedicated Log4j2 logger named `yourid`.
+The mod creates a dedicated Log4j2 logger using your mod ID.
 
 Example:
-```java
-    public static final String MOD_ID = "yourid";
-    public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
-```
-You can then write messages using:
 
-    LOGGER.info("Loading Mod...");
-    LOGGER.warn("This is a warning.");
-    LOGGER.error("Something went wrong.");
+public static final String MOD_ID = "yourid";
+public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
+
+You can then write log messages using:
+
+LOGGER.info("Loading Mod...");
+LOGGER.warn("This is a warning.");
+LOGGER.error("Something went wrong.");
 
 Custom messages are displayed using the following format:
 
-    [15:20:10] [Custom Format/INFO]: Loading Mod...
-    [15:20:11] [Custom Format/WARN]: This is a warning.
-    [15:20:12] [Custom Format/ERROR]: Something went wrong.
+[15:20:10] [Custom Format/INFO]: Loading Mod...
+[15:20:11] [Custom Format/WARN]: This is a warning.
+[15:20:12] [Custom Format/ERROR]: Something went wrong.
 
-Meanwhile, Minecraft's normal logs continue using their default format:
+Meanwhile, regular Minecraft and other mod messages retain their usual format:
 
-    [15:20:10] [Render thread/INFO]: Minecraft message
+[15:20:10] [Render thread/INFO]: Minecraft message
 
-## How Log4j2 Is Configured
+How Log4j2 Is Configured
 
-The mod loads its custom `log4j2.xml` configuration from:
+The mod loads its custom Log4j2 configuration from:
 
-    src/main/resources/logs/log4j2.xml
+src/main/resources/logs/log4j2.xml
 
-During initialization, the mod searches for the configuration file in the classpath and then applies it using Log4j2's `LoggerContext`.
+During initialization, the mod searches the classpath for "log4j2.xml" and applies it through Log4j2's "LoggerContext".
 
-This allows the mod to define a dedicated logger without creating another `latest.log` file.
+The configuration defines separate appenders for regular Minecraft logs and custom mod logs.
 
-## Logger Configuration
+Logger Configuration
 
 The custom logger is defined as:
-```xml
-    <Logger name="yourid" level="info" additivity="false">
-          <AppenderRef ref="youridConsole"/>
-          <AppenderRef ref="youridGuiConsole"/>
-          <AppenderRef ref="youridFile"/>
-    </Logger>
-```
-The `additivity="false"` option prevents custom log messages from propagating to Minecraft's root logger.
 
-This prevents the same custom message from being printed twice.
+<Logger name="yourid" level="info" additivity="false">
+    <AppenderRef ref="youridConsole"/>
+    <AppenderRef ref="youridGuiConsole"/>
+    <AppenderRef ref="youridFile"/>
+</Logger>
 
-## Custom Console Format
+The "additivity="false"" setting prevents custom log messages from propagating to the root logger.
 
-The custom console appender uses:
-```xml
-        <Console name="youridConsole" target="SYSTEM_OUT">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
-        </Console>
-        
-        <Queue name="youridGuiConsole">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
-        </Queue>
-        
-        <RollingRandomAccessFile name="youridFile" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
-            <Policies>
-                <TimeBasedTriggeringPolicy />
-                <OnStartupTriggeringPolicy />
-            </Policies>
-        </RollingRandomAccessFile>
-```
-Result:
+This helps prevent the same message from being printed again through the root logger's appenders.
 
-    [15:20:10] [Custom Format/INFO]: Loading Mod...
+Custom Log Appenders
 
-## Minecraft Log File
+The custom logger uses three appenders:
 
-Minecraft's normal file logger remains responsible for:
+1. Console Appender
 
-    logs/latest.log
+Displays custom-formatted messages in the console:
 
-The mod does not create a second `RollingRandomAccessFile` pointing to `latest.log`.
+<Console name="youridConsole" target="SYSTEM_OUT">
+    <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n"/>
+</Console>
 
-This avoids potential conflicts caused by multiple file appenders attempting to write to the same log file.
+2. In-Game Console Appender
 
-## Usage
+Displays custom-formatted messages in the Minecraft in-game log console:
 
-Create your logger:
-src/main/java/com/mymod/MyMod.java
-```java
+<Queue name="youridGuiConsole">
+    <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n"/>
+</Queue>
+
+3. File Appender
+
+Writes custom-formatted messages to the configured log file:
+
+<RollingRandomAccessFile
+    name="youridFile"
+    fileName="logs/latest.log"
+    filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
+
+    <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n"/>
+
+    <Policies>
+        <TimeBasedTriggeringPolicy/>
+        <OnStartupTriggeringPolicy/>
+    </Policies>
+</RollingRandomAccessFile>
+
+Important: In this example, both the regular Minecraft file appender and the custom file appender point to "logs/latest.log". They use different layouts but share the same destination. This configuration has been tested in the project, but using multiple file appenders for the same file may cause conflicts in other environments.
+
+Example Output
+
+Custom log messages:
+
+[15:20:09] [Custom Format/INFO]: Loading Mod...
+[15:20:10] [Custom Format/INFO]: Mod Loaded successfully!
+
+Regular Minecraft messages:
+
+[15:20:10] [Render thread/INFO]: Minecraft message
+
+Usage
+
+Create a logger in your mod's main class.
+
+Example file:
+
+"src/main/java/com/mymod/MyMod.java"
+
 package com.mymod;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -109,6 +131,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
 
 public class MyMod implements ClientModInitializer {
+
     public static final String MOD_ID = "mymod";
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
@@ -118,126 +141,75 @@ public class MyMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-      format(); // Add method
+        format();
     }
-   public void format() { // Add method
-      try {
-        var configUrl = getClass().getResource("/logs/log4j2.xml");
 
-        if (configUrl != null) {
-            LoggerContext context = (LoggerContext) LogManager.getContext(false);
-            context.setConfigLocation(configUrl.toURI());
-            context.reconfigure();
-            LOGGER.info("Loading...");
-        } else {
-            LOGGER.warn("[MyMod] Could not find in mod resources");
+    public void format() {
+        try {
+            var configUrl = getClass().getResource("/logs/log4j2.xml");
+
+            if (configUrl != null) {
+                LoggerContext context =
+                    (LoggerContext) LogManager.getContext(false);
+
+                context.setConfigLocation(configUrl.toURI());
+                context.reconfigure();
+
+                LOGGER.info("Loading...");
+            } else {
+                LOGGER.warn("[MyMod] Could not find log4j2.xml in mod resources.");
+            }
+
+        } catch (Exception e) {
+            LOGGER.warn(
+                "[MyMod] Failed to load log4j2.xml: {}",
+                e.getMessage()
+            );
+            e.printStackTrace();
         }
-    } catch (Exception e) {
-        LOGGER.warn("[MyMod] Failed to load log4j2.xml: " + e.getMessage());
-        e.printStackTrace();
+
+        LOGGER.info("Hello from my mod!");
     }
-   LOGGER.info("Hello from my mod!");
-  }
 }
-```
-src/main/resources/logs/log4j2.xml
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Configuration status="WARN">
-    <Appenders>
-        <!-- Console for vanilla/mod logs -->
-        <Console name="SysOut" target="SYSTEM_OUT">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg{nolookups}%n" />
-        </Console>
-        
-        <!-- GUI console for vanilla/mod logs -->
-        <Queue name="ServerGuiConsole">
-            <PatternLayout pattern="[%d{HH:mm:ss} %level]: %msg{nolookups}%n" />
-        </Queue>
-        
-        <!-- File for vanilla/mod logs -->
-        <RollingRandomAccessFile name="File" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg{nolookups}%n" />
-            <Policies>
-                <TimeBasedTriggeringPolicy />
-                <OnStartupTriggeringPolicy />
-            </Policies>
-        </RollingRandomAccessFile>
-        
-        <!-- ============ Your Appenders ============ -->
-        <Console name="MyModConsole" target="SYSTEM_OUT">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
-        </Console>
-        
-        <Queue name="MyModGuiConsole">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
-        </Queue>
-        
-        <RollingRandomAccessFile name="MyModFile" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
-            <PatternLayout pattern="[%d{HH:mm:ss}] [MyMod/%level]: %msg{nolookups}%n" />
-            <Policies>
-                <TimeBasedTriggeringPolicy />
-                <OnStartupTriggeringPolicy />
-            </Policies>
-        </RollingRandomAccessFile>
-    </Appenders>
-    
-    <Loggers>
-        <!-- Your Logger -->
-        <Logger name="mymod" level="info" additivity="false">
-            <AppenderRef ref="MyModConsole"/>
-            <AppenderRef ref="MyModGuiConsole"/>
-            <AppenderRef ref="MyModFile"/>
-        </Logger>
-        <!-- Root logger for all other mods -->
-        <Root level="info">
-            <filters>
-                <MarkerFilter marker="NETWORK_PACKETS" onMatch="DENY" onMismatch="NEUTRAL" />
-            </filters>
-            <AppenderRef ref="SysOut"/>
-            <AppenderRef ref="ServerGuiConsole"/>
-            <AppenderRef ref="File"/>
-        </Root>
-    </Loggers>
-</Configuration>
-```
-Output:
 
-    [15:20:09] [MyMod/INFO]: Loading Mod...
-    [15:20:10] [MyMod/INFO]: Hello from my mod!
+Place your custom Log4j2 configuration at:
 
-## Requirements
+"src/main/resources/logs/log4j2.xml"
 
-- Minecraft Java Edition
-- Fabric Loader
-- Fabric API
-- Java version compatible with your Minecraft version
+Remember to use the same mod ID in both the Java logger and the XML configuration.
 
-## Project Structure
+Requirements
 
-    src/
-    └── main/
-        ├── java/
-        │   └── Initlogs.java
-        │
-        └── resources/
-            └── logs/
-                └── log4j2.xml
+- Minecraft Java Edition.
+- Fabric Loader.
+- Fabric API.
+- A Java version compatible with your Minecraft version.
 
-## Why Use This Mod?
+Project Structure
 
-Minecraft's default logger is useful for general game and mod messages, but large mods can produce a lot of output.
+src/
+└── main/
+    ├── java/
+    │   └── Initlogs.java
+    │
+    └── resources/
+        └── logs/
+            └── log4j2.xml
 
-This mod provides a dedicated format for your own messages, making them easier to identify:
+Why Use Client Custom Logs?
 
-    [Custom Format/INFO]
-    [Custom Format/WARN]
-    [Custom Format/ERROR]
+Minecraft's default logging system is useful for general game and mod messages. However, when developing larger mods, the console can become crowded with messages from different sources.
 
-This is especially useful when developing or debugging Fabric mods.
+Client Custom Logs makes your own mod messages easier to identify by giving them a dedicated format:
 
-## License
+[Custom Format/INFO]
+[Custom Format/WARN]
+[Custom Format/ERROR]
 
-This project is provided as an open-source example for Fabric mod development.
+This is especially useful for debugging, development, and monitoring your mod's activity.
 
-You are free to modify the implementation for your own Fabric projects.
+License
+
+This project is provided as an open-source example for Minecraft Fabric mod development.
+
+You are free to modify and adapt the implementation for your own Fabric projects.
