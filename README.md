@@ -52,7 +52,9 @@ This allows the mod to define a dedicated logger without creating another `lates
 The custom logger is defined as:
 ```xml
     <Logger name="yourid" level="info" additivity="false">
-        <AppenderRef ref="youridConsole"/>
+          <AppenderRef ref="youridConsole"/>
+          <AppenderRef ref="youridGuiConsole"/>
+          <AppenderRef ref="youridFile"/>
     </Logger>
 ```
 The `additivity="false"` option prevents custom log messages from propagating to Minecraft's root logger.
@@ -63,9 +65,21 @@ This prevents the same custom message from being printed twice.
 
 The custom console appender uses:
 ```xml
-    <Console name="youridConsole" target="SYSTEM_OUT">
-        <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
-    </Console>
+        <Console name="youridConsole" target="SYSTEM_OUT">
+            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
+        </Console>
+        
+        <Queue name="youridGuiConsole">
+            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
+        </Queue>
+        
+        <RollingRandomAccessFile name="youridFile" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="[%d{HH:mm:ss}] [Custom Format/%level]: %msg{nolookups}%n" />
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <OnStartupTriggeringPolicy />
+            </Policies>
+        </RollingRandomAccessFile>
 ```
 Result:
 
@@ -108,7 +122,7 @@ public class MyMod implements ClientModInitializer {
     }
    public void format() { // Add method
       try {
-        var configUrl = getClass().getResource("/logger/log4j2.xml");
+        var configUrl = getClass().getResource("/logs/log4j2.xml");
 
         if (configUrl != null) {
             LoggerContext context = (LoggerContext) LogManager.getContext(false);
