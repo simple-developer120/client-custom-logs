@@ -2,7 +2,7 @@ Client Custom Logs
 
 A lightweight Minecraft Fabric mod that provides a custom log format for your mod's messages while preserving Minecraft's familiar log output format.
 
-![Preview](./image.jpg)
+![Preview](./image/image.jpg)
 
 Features
 
